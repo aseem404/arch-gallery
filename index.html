@@ -477,11 +477,19 @@ function closeFullscreen() {
     wrap.style.width=w+'px'; wrap.style.height=h+'px';
     card.expandW=w; card.expandH=h;
     if(p<1){ requestAnimationFrame(frame); return; }
+    // Restore wrap to normal flow
     wrap.style.cssText='';
     if(cardH) wrap.style.height=cardH;
     wrap.classList.remove('fs-mode');
-    card.fsMode=false; card.expanding=false; setupCanvas(canvas); ph.remove();
-    fsState=null; fsClosing=false;
+    ph.remove();
+    // Position canvas in bleed mode and clear expandW so render loop stops tracking
+    setupCanvas(canvas);
+    card.expandW=0; card.expandH=0;
+    // Two frames: let bleed-mode canvas render opaque before switching transparency on
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      card.fsMode=false; card.expanding=false;
+      fsState=null; fsClosing=false;
+    }));
   })(t0);
 }
 
